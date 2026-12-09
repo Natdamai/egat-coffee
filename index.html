@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เข้าสู่ระบบสั่งเครื่องดื่ม - EGAT</title>
+  <style>
+    :root {
+      --bg-gradient-start: #002b5c;
+      --bg-gradient-end: #00458e;
+      --egat-blue: #003a7a;
+      --egat-blue-hover: #002754;
+      --egat-yellow: #ffc709;
+      --egat-yellow-soft: #fff8db;
+      --card: #ffffff;
+      --text: #162233;
+      --muted: #5a687a;
+      --border: #d9e1ec;
+      --success-bg: #e8f7ee;
+      --success-text: #146c38;
+      --error-bg: #fdecec;
+      --error-text: #b42318;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 18px 40px rgba(0, 20, 48, 0.28);
+      overflow: hidden;
+      border-top: 6px solid var(--egat-yellow);
+    }
+
+    .header {
+      background: linear-gradient(180deg, var(--egat-yellow-soft) 0%, #ffffff 100%);
+      padding: 26px 28px 18px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mascot-wrap {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--egat-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 58, 122, 0.12);
+    }
+
+    .mascot-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .org-badge {
+      display: inline-block;
+      background: var(--egat-blue);
+      color: var(--egat-yellow);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .header h1 {
+      font-size: 1.3rem;
+      color: var(--egat-blue);
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .form-body {
+      padding: 24px 28px 28px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.96rem;
+      transition: 0.15s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--egat-blue);
+      box-shadow: 0 0 0 3px rgba(0, 58, 122, 0.14);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 12px 16px;
+      margin-top: 4px;
+      border: none;
+      border-radius: 10px;
+      background: var(--egat-blue);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+      box-shadow: 0 4px 12px rgba(0, 58, 122, 0.22);
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--egat-blue-hover);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .alert {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert.show {
+      display: flex;
+    }
+
+    .alert-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .alert.success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #b7e4c7;
+    }
+
+    .alert.success .alert-icon {
+      background: #146c38;
+      color: #ffffff;
+    }
+
+    .alert.error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #f5c2c0;
+    }
+
+    .alert.error .alert-icon {
+      background: #b42318;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="header">
+      <div class="mascot-wrap">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-zOK3OeCHcuFIVM2Gh_IzkgcEOhM4xFq4gKDSteNkbw&s=10" alt="EGAT" />
+      </div>
+      <div class="org-badge">EGAT • COFFEE & BEVERAGE</div>
+      <h1>สั่งเครื่องดื่ม</h1>
+      <p>เข้าสู่ระบบด้วยรหัสผู้ใช้และรหัสผ่าน หรือแตะบัตรพนักงาน</p>
+    </div>
+
+    <div class="form-body">
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="userIdInput">รหัสผู้ใช้ / รหัสพนักงาน (User ID)</label>
+          <input
+            type="text"
+            id="userIdInput"
+            placeholder="กรอกรหัสผู้ใช้"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="passwordInput">รหัสผ่าน (Password)</label>
+          <input
+            type="password"
+            id="passwordInput"
+            placeholder="กรอกรหัสผ่าน"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-submit">เข้าสู่ระบบ</button>
+      </form>
+
+      <div id="alertBox" class="alert" role="status" aria-live="polite">
+        <span class="alert-icon" id="alertIcon">✓</span>
+        <span id="alertText"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LOGIN_API_URL = "/api/auth/login";
+    const CARD_LOGIN_API_URL = "/api/auth/card-login";
+    const TARGET_PAGE = "menu.html";
+    const REDIRECT_DELAY_MS = 700;
+
+    // ตั้งค่าเป็น false เมื่อต่อ Backend API จริงแล้ว
+    const ENABLE_DEV_CARD_FALLBACK = true;
+    const DEV_CARD_USERS = {
+      "CARD-590123": {
+        user_id: "590123",
+        full_name: "สมชาย ใจดี",
+        department: "ฝ่ายวิศวกรรมและบำรุงรักษา",
+        role: "user",
+        is_active: 1
+      }
+    };
+
+    const loginForm = document.getElementById("loginForm");
+    const userIdInput = document.getElementById("userIdInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const alertBox = document.getElementById("alertBox");
+    const alertIcon = document.getElementById("alertIcon");
+    const alertText = document.getElementById("alertText");
+
+    let isRedirecting = false;
+
+    function showAlert(type, message) {
+      alertBox.className = `alert show ${type}`;
+      alertIcon.textContent = type === "success" ? "✓" : "!";
+      alertText.textContent = message;
+    }
+
+    function setFormBusy(busy, label = "เข้าสู่ระบบ") {
+      submitBtn.disabled = busy;
+      submitBtn.textContent = label;
+    }
+
+    function redirectToMenu(profile, token, loginMethod) {
+      if (isRedirecting) return;
+
+      if (profile.is_active !== undefined && Number(profile.is_active) !== 1) {
+        showAlert("error", "บัญชีผู้ใช้นี้ถูกระงับการใช้งาน");
+        setFormBusy(false);
+        return;
+      }
+
+      isRedirecting = true;
+
+      const sessionData = {
+        user_id: profile.user_id,
+        full_name: profile.full_name || "",
+        department: profile.department || "",
+        role: profile.role || "user",
+        login_method: loginMethod,
+        token: token || null,
+        logged_in_at: new Date().toISOString()
+      };
+
+      sessionStorage.setItem("coffee_auth_user", JSON.stringify(sessionData));
+
+      const nextPage = sessionData.role === "barista" ? "barista.html" : TARGET_PAGE;
+
+      showAlert(
+        "success",
+        `ยืนยันสำเร็จ${sessionData.full_name ? `: ${sessionData.full_name}` : ""} กำลังเข้าสู่หน้า${sessionData.role === "barista" ? "จัดการคิว" : "เมนู"}...`
+      );
+
+      setTimeout(() => {
+        window.location.replace(nextPage);
+      }, REDIRECT_DELAY_MS);
+    }
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (isRedirecting) return;
+
+      const userId = userIdInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!userId || !password) {
+        showAlert("error", "กรุณากรอกรหัสผู้ใช้และรหัสผ่านให้ครบถ้วน");
+        return;
+      }
+
+      setFormBusy(true, "กำลังตรวจสอบข้อมูล...");
+
+      try {
+        const response = await fetch(LOGIN_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: userId, password: password })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok || data.success === false) {
+          showAlert("error", data.message || "รหัสผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+          setFormBusy(false);
+          return;
+        }
+
+        const profile = data.user || data;
+        redirectToMenu(
+          {
+            user_id: profile.user_id || userId,
+            full_name: profile.full_name || "",
+            department: profile.department || "",
+            role: profile.role || "user",
+            is_active: profile.is_active
+          },
+          data.token || null,
+          "รหัสผู้ใช้และรหัสผ่าน"
+        );
+      } catch (_) {
+        showAlert("error", "ไม่สามารถเชื่อมต่อระบบยืนยันตัวตนได้ กรุณาลองใหม่อีกครั้ง");
+        setFormBusy(false);
+      }
+    });
+
+    async function handleCardLogin(rawCardUid) {
+      if (isRedirecting) return;
+      const cardUid = rawCardUid.trim().toUpperCase();
+      if (!cardUid) return;
+
+      setFormBusy(true, "กำลังตรวจสอบบัตร...");
+
+      try {
+        const response = await fetch(CARD_LOGIN_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ card_uid: cardUid })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok || data.success === false) {
+          showAlert("error", data.message || `ไม่พบรหัสบัตร "${cardUid}" ในระบบ`);
+          setFormBusy(false);
+          return;
+        }
+
+        const profile = data.user || data;
+        redirectToMenu(
+          {
+            user_id: profile.user_id,
+            full_name: profile.full_name || "",
+            department: profile.department || "",
+            role: profile.role || "user",
+            is_active: profile.is_active
+          },
+          data.token || null,
+          `แตะบัตร (${cardUid})`
+        );
+      } catch (_) {
+        if (ENABLE_DEV_CARD_FALLBACK && DEV_CARD_USERS[cardUid]) {
+          redirectToMenu(DEV_CARD_USERS[cardUid], null, `แตะบัตร (${cardUid})`);
+          return;
+        }
+        showAlert("error", `ไม่พบรหัสบัตร "${cardUid}" หรือยังไม่สามารถเชื่อมต่อระบบได้`);
+        setFormBusy(false);
+      }
+    }
+
+    // ดักจับการแตะบัตรจากเครื่องอ่าน (ส่งรหัสบัตรเร็วต่อเนื่องแล้วตามด้วย Enter)
+    let wedgeBuffer = "";
+    let lastKeyTime = 0;
+
+    document.addEventListener("keydown", (event) => {
+      const activeTag = document.activeElement?.tagName;
+      const activeId = document.activeElement?.id;
+      const isTypingLoginForm =
+        (activeTag === "INPUT" && (activeId === "userIdInput" || activeId === "passwordInput")) ||
+        activeTag === "TEXTAREA";
+
+      if (isTypingLoginForm || isRedirecting) return;
+
+      const now = Date.now();
+      if (now - lastKeyTime > 120) {
+        wedgeBuffer = "";
+      }
+      lastKeyTime = now;
+
+      if (event.key === "Enter") {
+        if (wedgeBuffer.length >= 4) {
+          event.preventDefault();
+          const code = wedgeBuffer;
+          wedgeBuffer = "";
+          handleCardLogin(code);
+        } else {
+          wedgeBuffer = "";
+        }
+        return;
+      }
+
+      if (event.key.length === 1) {
+        wedgeBuffer += event.key;
+      }
+    });
+  </script>
+</body>
+</html>

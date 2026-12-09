@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สั่งเครื่องดื่มภายในหน่วยงาน - EGAT</title>
+  <style>
+    :root {
+      --egat-blue: #003a7a;
+      --egat-blue-dark: #002754;
+      --egat-yellow: #ffc709;
+      --egat-yellow-soft: #fff8db;
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --text: #162233;
+      --muted: #5a687a;
+      --border: #d9e1ec;
+      --danger: #b42318;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--egat-blue);
+      color: #ffffff;
+      padding: 14px 24px;
+      border-bottom: 4px solid var(--egat-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--egat-yellow);
+      color: var(--egat-blue);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+    }
+
+    .user-panel {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.9rem;
+    }
+
+    .user-info {
+      text-align: right;
+      line-height: 1.3;
+    }
+
+    .user-info small {
+      display: block;
+      color: #cfe0f5;
+      font-size: 0.78rem;
+    }
+
+    .btn-logout {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-logout:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 22px auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .category-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--egat-blue);
+      color: #ffffff;
+      border-color: var(--egat-blue);
+    }
+
+    .search-input {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 0.9rem;
+      min-width: 220px;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 58, 122, 0.08);
+    }
+
+    .product-thumb {
+      height: 130px;
+      background: linear-gradient(135deg, #e9f0f9 0%, #fff8db 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.4rem;
+      position: relative;
+    }
+
+    .product-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sold-out-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .product-body {
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .product-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--egat-blue);
+      margin-bottom: 4px;
+    }
+
+    .product-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .product-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .price-tag {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .btn-add {
+      background: var(--egat-yellow);
+      color: var(--egat-blue);
+      border: none;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-add:hover:not(:disabled) {
+      filter: brightness(0.95);
+    }
+
+    .btn-add:disabled {
+      background: #e2e8f0;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .cart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      position: sticky;
+      top: 84px;
+      box-shadow: 0 8px 24px rgba(0, 39, 84, 0.06);
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .cart-header h2 {
+      font-size: 1.08rem;
+      color: var(--egat-blue);
+    }
+
+    .cart-count {
+      background: var(--egat-yellow-soft);
+      color: var(--egat-blue);
+      border: 1px solid var(--egat-yellow);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .cart-items {
+      max-height: 310px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+    }
+
+    .cart-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 28px 10px;
+    }
+
+    .cart-item {
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cart-item-info h4 {
+      font-size: 0.92rem;
+      margin-bottom: 2px;
+    }
+
+    .cart-item-info p {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .cart-item-actions {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .qty-controls button {
+      border: none;
+      background: #f8fafc;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .qty-controls span {
+      padding: 0 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .order-meta {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .order-meta label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .order-meta select,
+    .order-meta input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--egat-blue);
+      margin-bottom: 12px;
+    }
+
+    .btn-order {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--egat-blue);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-order:hover:not(:disabled) {
+      background: var(--egat-blue-dark);
+    }
+
+    .btn-order:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      overflow: hidden;
+      border-top: 5px solid var(--egat-yellow);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      color: var(--egat-blue);
+      font-size: 1.08rem;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .option-group {
+      margin-bottom: 16px;
+    }
+
+    .option-group-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .option-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .option-pill {
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: #ffffff;
+    }
+
+    .option-pill.selected {
+      border-color: var(--egat-blue);
+      background: #eef4fc;
+      color: var(--egat-blue);
+      font-weight: 700;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--egat-blue);
+      color: #ffffff;
+      border-left: 5px solid var(--egat-yellow);
+      padding: 12px 18px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      font-size: 0.9rem;
+      display: none;
+      z-index: 60;
+    }
+
+    .toast.show {
+      display: block;
+    }
+    /* Modal ยืนยันและหน้าจอสำเร็จ */
+    .confirm-summary {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .confirm-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      gap: 10px;
+    }
+
+    .confirm-row:last-child {
+      border-bottom: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn-cancel-modal {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-cancel-modal:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-confirm-modal {
+      flex: 1;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--egat-blue);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-confirm-modal:hover:not(:disabled) {
+      background: var(--egat-blue-dark);
+    }
+
+    .finish-box {
+      text-align: center;
+      padding: 30px 22px;
+    }
+
+    .finish-check {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 2.6rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.28);
+      animation: popIn 0.35s ease;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      80% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    .queue-highlight {
+      display: inline-block;
+      background: var(--egat-yellow-soft);
+      color: var(--egat-blue);
+      border: 2px solid var(--egat-yellow);
+      font-size: 1.4rem;
+      font-weight: 900;
+      padding: 6px 20px;
+      border-radius: 12px;
+      margin: 10px 0 14px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">EGAT</span>
+      <h1>ระบบสั่งเครื่องดื่มภายในหน่วยงาน</h1>
+    </div>
+
+    <div class="user-panel">
+      <div class="user-info">
+        <strong id="displayUserName">กำลังโหลด...</strong>
+        <small id="displayUserDept">-</small>
+      </div>
+      <button type="button" id="logoutBtn" class="btn-logout">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <div class="toolbar">
+        <div class="category-tabs" id="categoryTabs"></div>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="ค้นหาชื่อเมนู..."
+        />
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <aside class="cart-card">
+      <div class="cart-header">
+        <h2>รายการที่เลือก</h2>
+        <span class="cart-count" id="cartCount">0 แก้ว</span>
+      </div>
+
+      <div class="cart-items" id="cartItems">
+        <div class="cart-empty">ยังไม่มีรายการในตะกร้า</div>
+      </div>
+
+      <div class="order-meta">
+        <div>
+          <label for="orderTypeSelect">รูปแบบการรับเครื่องดื่ม</label>
+          <select id="orderTypeSelect">
+            <option value="pickup">รับด้วยตนเองที่จุดบริการ</option>
+            <option value="delivery_dept">ส่งที่แผนก / ห้องประชุม</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="paymentMethodSelect">วิธีชำระเงิน</label>
+          <select id="paymentMethodSelect">
+            <option value="promptpay">สแกน QR / โอนชำระ</option>
+            <option value="cash">เงินสดตอนรับเครื่องดื่ม</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="orderNoteInput">หมายเหตุ / สถานที่จัดส่ง</label>
+          <input
+            type="text"
+            id="orderNoteInput"
+            placeholder="เช่น ห้องประชุม 2 ชั้น 3"
+          />
+        </div>
+      </div>
+
+      <div class="total-row">
+        <span>ยอดรวมสุทธิ</span>
+        <span id="cartTotal">0 บาท</span>
+      </div>
+
+      <button type="button" id="submitOrderBtn" class="btn-order" disabled>
+        ยืนยันสั่งเครื่องดื่ม
+      </button>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="optionModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalProductName">ชื่อเมนู</h3>
+        <button type="button" class="close-btn" id="closeModalBtn">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="option-group">
+          <div class="option-group-title">ประเภทเครื่องดื่ม</div>
+          <div class="option-list" id="typeOptions"></div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-group-title">ระดับความหวาน</div>
+          <div class="option-list" id="sweetnessOptions"></div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-group-title">ท็อปปิ้งเพิ่มเติม (เลือกได้หลายรายการ)</div>
+          <div class="option-list" id="toppingOptions"></div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-group-title">หมายเหตุเฉพาะแก้ว</div>
+          <input
+            type="text"
+            id="itemNoteInput"
+            style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:8px;"
+            placeholder="เช่น แยกน้ำแข็ง"
+          />
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <strong id="modalCalculatedPrice" style="color: var(--egat-blue); font-size: 1.05rem;">
+          0 บาท
+        </strong>
+        <button type="button" class="btn-add" id="confirmAddToCartBtn" style="padding: 10px 18px;">
+          เพิ่มลงตะกร้า
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <!-- Modal 1: ยืนยันรายการก่อนส่ง -->
+  <div class="modal-backdrop" id="confirmOrderModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>ยืนยันการสั่งเครื่องดื่ม</h3>
+        <button type="button" class="close-btn" id="closeConfirmModalBtn">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:10px;">
+          กรุณาตรวจสอบรายการเครื่องดื่มก่อนกดยืนยัน
+        </p>
+        <div class="confirm-summary" id="confirmItemsList"></div>
+        <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.05rem; color:var(--egat-blue);">
+          <span>ยอดชำระรวม</span>
+          <span id="confirmTotalText">0 บาท</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel-modal" id="cancelConfirmOrderBtn">ยกเลิก</button>
+          <button type="button" class="btn-confirm-modal" id="finalConfirmOrderBtn">ยืนยันสั่งซื้อ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: สั่งสำเร็จ (Finish) แล้วพากลับหน้า Login -->
+  <div class="modal-backdrop" id="finishOrderModal">
+    <div class="modal">
+      <div class="finish-box">
+        <div class="finish-check">✓</div>
+        <h2 style="color:var(--egat-blue); font-size:1.35rem; margin-bottom:6px;">
+          สั่งเครื่องดื่มสำเร็จ!
+        </h2>
+        <p style="color:var(--muted); font-size:0.9rem;">หมายเลขคิวของคุณคือ</p>
+        <div class="queue-highlight" id="finishQueueNumber">Q001</div>
+        <p style="color:var(--muted); font-size:0.84rem;">
+          กำลังกลับไปยังหน้าเข้าสู่ระบบสำหรับผู้ใช้งานท่านถัดไป...
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MENU_API_URL = "/api/menu";
+    const ORDER_API_URL = "/api/orders";
+
+    // โครงสร้างข้อมูลสำหรับแสดงผลเบื้องต้นก่อนต่อ Database/API จริง
+    const INITIAL_DATASET = {
+      categories: [
+        { category_id: 1, category_name: "กาแฟ" },
+        { category_id: 2, category_name: "ชา" },
+        { category_id: 3, category_name: "นม & โกโก้" },
+        { category_id: 4, category_name: "โซดา" }
+      ],
+      products: [
+        {
+          product_id: 101,
+          category_id: 1,
+          product_name: "อเมริกาโน่ (Americano)",
+          base_price: 45,
+          description: "เอสเพรสโซ่ช็อตเข้มข้น หอมกรุ่น",
+          image_url: "",
+          is_available: 1
+        },
+        {
+          product_id: 102,
+          category_id: 1,
+          product_name: "ลาเต้ (Latte)",
+          base_price: 50,
+          description: "กาแฟเอสเพรสโซ่ผสมนมสดนุ่มละมุน",
+          image_url: "",
+          is_available: 1
+        },
+        {
+          product_id: 201,
+          category_id: 2,
+          product_name: "ชาไทยเย็น",
+          base_price: 45,
+          description: "ชาไทยสูตรเข้มข้น หอมมัน",
+          image_url: "",
+          is_available: 1
+        },
+        {
+          product_id: 301,
+          category_id: 3,
+          product_name: "โกโก้เข้มข้น",
+          base_price: 50,
+          description: "โกโก้แท้รสเข้ม หวานมันกำลังดี",
+          image_url: "",
+          is_available: 1
+        },
+        {
+          product_id: 401,
+          category_id: 4,
+          product_name: "แดงมะนาวโซดา",
+          base_price: 40,
+          description: "เปรี้ยวซ่าสดชื่น ดับกระหาย",
+          image_url: "",
+          is_available: 0
+        }
+      ],
+      options: [
+        { option_id: 1, option_group: "type", option_name: "ร้อน", extra_price: 0 },
+        { option_id: 2, option_group: "type", option_name: "เย็น", extra_price: 5 },
+        { option_id: 3, option_group: "type", option_name: "ปั่น", extra_price: 10 },
+
+        { option_id: 11, option_group: "sweetness", option_name: "ไม่หวาน (0%)", extra_price: 0 },
+        { option_id: 12, option_group: "sweetness", option_name: "หวานน้อย (50%)", extra_price: 0 },
+        { option_id: 13, option_group: "sweetness", option_name: "หวานปกติ (100%)", extra_price: 0 },
+
+        { option_id: 21, option_group: "topping", option_name: "เพิ่มช็อตกาแฟ", extra_price: 15 },
+        { option_id: 22, option_group: "topping", option_name: "ไข่มุกบราวน์ชูการ์", extra_price: 10 },
+        { option_id: 23, option_group: "topping", option_name: "วิปครีม", extra_price: 10 }
+      ]
+    };
+
+    let currentUser = null;
+    let menuData = INITIAL_DATASET;
+    let selectedCategoryId = "all";
+    let searchKeyword = "";
+    let cart = [];
+
+    let activeProduct = null;
+    let selectedType = null;
+    let selectedSweetness = null;
+    let selectedToppings = [];
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastBox");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function initUserSession() {
+      const raw = sessionStorage.getItem("coffee_auth_user");
+      if (!raw) {
+        window.location.replace("index.html");
+        return false;
+      }
+
+      try {
+        currentUser = JSON.parse(raw);
+      } catch (_) {
+        sessionStorage.removeItem("coffee_auth_user");
+        window.location.replace("index.html");
+        return false;
+      }
+
+      if (!currentUser || !currentUser.user_id) {
+        window.location.replace("index.html");
+        return false;
+      }
+
+      document.getElementById("displayUserName").textContent =
+        `${currentUser.full_name || "ผู้ใช้งาน"} (${currentUser.user_id})`;
+      document.getElementById("displayUserDept").textContent =
+        currentUser.department || "หน่วยงานภายใน";
+      return true;
+    }
+
+    async function loadMenuFromApi() {
+      try {
+        const res = await fetch(MENU_API_URL);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.categories && data.products && data.options) {
+            menuData = data;
+          }
+        }
+      } catch (_) {
+        // ใช้ INITIAL_DATASET จนกว่าจะเปิดใช้งาน API จริง
+      }
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("categoryTabs");
+      const allBtn = `<button class="tab-btn ${selectedCategoryId === "all" ? "active" : ""}" data-cat="all">ทั้งหมด</button>`;
+      const catBtns = menuData.categories
+        .map(
+          (c) =>
+            `<button class="tab-btn ${selectedCategoryId === c.category_id ? "active" : ""}" data-cat="${c.category_id}">${c.category_name}</button>`
+        )
+        .join("");
+
+      container.innerHTML = allBtn + catBtns;
+
+      container.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-cat");
+          selectedCategoryId = val === "all" ? "all" : Number(val);
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      const filtered = menuData.products.filter((p) => {
+        const matchCat =
+          selectedCategoryId === "all" || p.category_id === selectedCategoryId;
+        const matchText = p.product_name
+          .toLowerCase()
+          .includes(searchKeyword.toLowerCase());
+        return matchCat && matchText;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p style="color: var(--muted);">ไม่พบเมนูที่ค้นหา</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((p) => {
+          const available = Number(p.is_available) === 1;
+          const thumbContent = p.image_url
+            ? `<img src="${p.image_url}" alt="${p.product_name}" />`
+            : `☕`;
+
+          return `
+            <div class="product-card">
+              <div class="product-thumb">
+                ${thumbContent}
+                ${!available ? `<span class="sold-out-badge">หมดชั่วคราว</span>` : ""}
+              </div>
+              <div class="product-body">
+                <div>
+                  <div class="product-title">${p.product_name}</div>
+                  <div class="product-desc">${p.description || ""}</div>
+                </div>
+                <div class="product-footer">
+                  <span class="price-tag">เริ่มต้น ${p.base_price} ฿</span>
+                  <button
+                    type="button"
+                    class="btn-add"
+                    data-product-id="${p.product_id}"
+                    ${!available ? "disabled" : ""}
+                  >
+                    + เลือก
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      grid.querySelectorAll(".btn-add").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.getAttribute("data-product-id"));
+          openOptionModal(id);
+        });
+      });
+    }
+
+    function openOptionModal(productId) {
+      activeProduct = menuData.products.find((p) => p.product_id === productId);
+      if (!activeProduct) return;
+
+      const types = menuData.options.filter((o) => o.option_group === "type");
+      const sweets = menuData.options.filter((o) => o.option_group === "sweetness");
+      const toppings = menuData.options.filter((o) => o.option_group === "topping");
+
+      selectedType = types[1] || types[0] || null;
+      selectedSweetness = sweets[2] || sweets[0] || null;
+      selectedToppings = [];
+
+      document.getElementById("modalProductName").textContent = activeProduct.product_name;
+      document.getElementById("itemNoteInput").value = "";
+
+      renderOptionPills("typeOptions", types, (opt) => {
+        selectedType = opt;
+        updateModalOptionsUI();
+      });
+
+      renderOptionPills("sweetnessOptions", sweets, (opt) => {
+        selectedSweetness = opt;
+        updateModalOptionsUI();
+      });
+
+      renderOptionPills("toppingOptions", toppings, (opt) => {
+        const exists = selectedToppings.some((t) => t.option_id === opt.option_id);
+        if (exists) {
+          selectedToppings = selectedToppings.filter((t) => t.option_id !== opt.option_id);
+        } else {
+          selectedToppings.push(opt);
+        }
+        updateModalOptionsUI();
+      });
+
+      updateModalOptionsUI();
+      document.getElementById("optionModal").classList.add("open");
+    }
+
+    function renderOptionPills(containerId, list, onSelect) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = list
+        .map((opt) => {
+          const extra = opt.extra_price > 0 ? ` (+${opt.extra_price}฿)` : "";
+          return `<button type="button" class="option-pill" data-opt-id="${opt.option_id}">${opt.option_name}${extra}</button>`;
+        })
+        .join("");
+
+      el.querySelectorAll(".option-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const optId = Number(btn.getAttribute("data-opt-id"));
+          const optObj = list.find((o) => o.option_id === optId);
+          onSelect(optObj);
+        });
+      });
+    }
+
+    function calculateUnitPrice() {
+      if (!activeProduct) return 0;
+      let total = Number(activeProduct.base_price);
+      if (selectedType) total += Number(selectedType.extra_price);
+      if (selectedSweetness) total += Number(selectedSweetness.extra_price);
+      selectedToppings.forEach((t) => (total += Number(t.extra_price)));
+      return total;
+    }
+
+    function updateModalOptionsUI() {
+      document.querySelectorAll("#typeOptions .option-pill").forEach((btn) => {
+        const id = Number(btn.getAttribute("data-opt-id"));
+        btn.classList.toggle("selected", selectedType && selectedType.option_id === id);
+      });
+
+      document.querySelectorAll("#sweetnessOptions .option-pill").forEach((btn) => {
+        const id = Number(btn.getAttribute("data-opt-id"));
+        btn.classList.toggle("selected", selectedSweetness && selectedSweetness.option_id === id);
+      });
+
+      document.querySelectorAll("#toppingOptions .option-pill").forEach((btn) => {
+        const id = Number(btn.getAttribute("data-opt-id"));
+        btn.classList.toggle(
+          "selected",
+          selectedToppings.some((t) => t.option_id === id)
+        );
+      });
+
+      document.getElementById("modalCalculatedPrice").textContent =
+        `${calculateUnitPrice()} บาท`;
+    }
+
+    function addCurrentItemToCart() {
+      if (!activeProduct) return;
+
+      const optionLabels = [];
+      if (selectedType) optionLabels.push(selectedType.option_name);
+      if (selectedSweetness) optionLabels.push(selectedSweetness.option_name);
+      selectedToppings.forEach((t) => optionLabels.push(t.option_name));
+
+      const note = document.getElementById("itemNoteInput").value.trim();
+      const unitPrice = calculateUnitPrice();
+
+      cart.push({
+        product_id: activeProduct.product_id,
+        product_name: activeProduct.product_name,
+        quantity: 1,
+        unit_price: unitPrice,
+        selected_options: optionLabels.join(", "),
+        note: note
+      });
+
+      document.getElementById("optionModal").classList.remove("open");
+      renderCart();
+      showToast(`เพิ่ม "${activeProduct.product_name}" ลงตะกร้าแล้ว`);
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cartItems");
+      const countEl = document.getElementById("cartCount");
+      const totalEl = document.getElementById("cartTotal");
+      const submitBtn = document.getElementById("submitOrderBtn");
+
+      const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const totalPrice = cart.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
+
+      countEl.textContent = `${totalQty} แก้ว`;
+      totalEl.textContent = `${totalPrice} บาท`;
+      submitBtn.disabled = cart.length === 0;
+
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="cart-empty">ยังไม่มีรายการในตะกร้า</div>`;
+        return;
+      }
+
+      container.innerHTML = cart
+        .map(
+          (item, idx) => `
+          <div class="cart-item">
+            <div class="cart-item-info">
+              <h4>${item.product_name}</h4>
+              <p>${item.selected_options}</p>
+              ${item.note ? `<p>หมายเหตุ: ${item.note}</p>` : ""}
+            </div>
+            <div class="cart-item-actions">
+              <strong>${item.unit_price * item.quantity} ฿</strong>
+              <div class="qty-controls">
+                <button type="button" data-action="dec" data-idx="${idx}">-</button>
+                <span>${item.quantity}</span>
+                <button type="button" data-action="inc" data-idx="${idx}">+</button>
+              </div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      container.querySelectorAll(".qty-controls button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-idx"));
+          const action = btn.getAttribute("data-action");
+          if (action === "inc") {
+            cart[idx].quantity += 1;
+          } else {
+            cart[idx].quantity -= 1;
+            if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+          }
+          renderCart();
+        });
+      });
+    }
+
+    // กดปุ่ม "ยืนยันสั่งเครื่องดื่ม" -> เปิดหน้าต่างถาม ยืนยัน / ยกเลิก
+    function openConfirmOrderModal() {
+      if (cart.length === 0 || !currentUser) return;
+
+      const listEl = document.getElementById("confirmItemsList");
+      listEl.innerHTML = cart
+        .map(
+          (item) => `
+          <div class="confirm-row">
+            <div>
+              <strong>${item.product_name} × ${item.quantity}</strong>
+              <div style="font-size:0.78rem; color:var(--muted);">${item.selected_options}</div>
+            </div>
+            <strong>${item.unit_price * item.quantity} ฿</strong>
+          </div>
+        `
+        )
+        .join("");
+
+      const totalPrice = cart.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
+      document.getElementById("confirmTotalText").textContent = `${totalPrice} บาท`;
+      document.getElementById("confirmOrderModal").classList.add("open");
+    }
+
+    // กดปุ่ม "ยืนยันสั่งซื้อ" ใน Modal -> บันทึกลง Database -> โชว์ติ๊กถูก -> กลับหน้า Login
+    async function executeOrderSubmission() {
+      if (cart.length === 0 || !currentUser) return;
+
+      const payload = {
+        user_id: currentUser.user_id,
+        order_type: document.getElementById("orderTypeSelect").value,
+        payment_method: document.getElementById("paymentMethodSelect").value,
+        note: document.getElementById("orderNoteInput").value.trim(),
+        total_price: cart.reduce((sum, item) => sum + item.unit_price * item.quantity, 0),
+        items: cart
+      };
+
+      const confirmBtn = document.getElementById("finalConfirmOrderBtn");
+      const cancelBtn = document.getElementById("cancelConfirmOrderBtn");
+      confirmBtn.disabled = true;
+      cancelBtn.disabled = true;
+      confirmBtn.textContent = "กำลังบันทึก...";
+
+      try {
+        const res = await fetch(ORDER_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error("ส่งคำสั่งซื้อไม่สำเร็จ");
+
+        const result = await res.json();
+
+        document.getElementById("confirmOrderModal").classList.remove("open");
+        document.getElementById("finishQueueNumber").textContent = result.queue_number || "สำเร็จ";
+        document.getElementById("finishOrderModal").classList.add("open");
+
+        cart = [];
+        renderCart();
+
+        setTimeout(() => {
+          sessionStorage.removeItem("coffee_auth_user");
+          window.location.replace("index.html");
+        }, 2200);
+      } catch (_) {
+        showToast("เกิดข้อผิดพลาดในการส่งคำสั่งซื้อ กรุณาลองใหม่");
+        confirmBtn.disabled = false;
+        cancelBtn.disabled = false;
+        confirmBtn.textContent = "ยืนยันสั่งซื้อ";
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchKeyword = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("optionModal").classList.remove("open");
+    });
+
+    document.getElementById("confirmAddToCartBtn").addEventListener("click", addCurrentItemToCart);
+
+    document.getElementById("submitOrderBtn").addEventListener("click", openConfirmOrderModal);
+
+    document.getElementById("closeConfirmModalBtn").addEventListener("click", () => {
+      document.getElementById("confirmOrderModal").classList.remove("open");
+    });
+
+    document.getElementById("cancelConfirmOrderBtn").addEventListener("click", () => {
+      document.getElementById("confirmOrderModal").classList.remove("open");
+    });
+
+    document.getElementById("finalConfirmOrderBtn").addEventListener("click", executeOrderSubmission);
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("coffee_auth_user");
+      window.location.replace("index.html");
+    });
+
+    if (initUserSession()) {
+      loadMenuFromApi();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchKeyword = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("optionModal").classList.remove("open");
+    });
+
+    document.getElementById("confirmAddToCartBtn").addEventListener("click", addCurrentItemToCart);
+    document.getElementById("submitOrderBtn").addEventListener("click", submitOrder);
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("coffee_auth_user");
+      window.location.replace("index.html");
+    });
+
+    if (initUserSession()) {
+      loadMenuFromApi();
+    }
+  </script>
+</body>
+</html>
